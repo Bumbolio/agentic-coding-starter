@@ -1,0 +1,2 @@
+-- Placeholder. Real migrations land under src/db/migrations/ starting in Phase 1
+-- (0001_events.sql). See docs/BUILDPLAN.md.

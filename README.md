@@ -81,10 +81,35 @@ If you want stricter behavior, swap the Stop hook for a `PostToolUse` hook (runs
   - A **PRD explainer video** (≤5 min) recorded after week 1.
   - A **demo video** (≤5 min) recorded by week 4 — the deployed app plus 2–3 file-level decisions.
 
+## Local dev (Windsor Board — Phase 0 onward)
+
+This repo's class-demo build is **Windsor Board**, an events board for Windsor, CO. See `docs/PRD.md`, `docs/DESIGN.md`, and `docs/BUILDPLAN.md` for the full spec.
+
+```bash
+npm install              # one-time
+npm test                 # vitest via @cloudflare/vitest-pool-workers (Worker runtime)
+npm run typecheck        # tsc --noEmit
+npm run build:css        # tailwindcss → public/styles.css
+npm run build:css:watch  # rebuild CSS on save (run in a second terminal alongside `npm run dev`)
+npm run dev              # wrangler dev — local Worker on http://localhost:8787
+npm run deploy           # builds CSS then `wrangler deploy`
+```
+
+Before the first `wrangler deploy`:
+
+```bash
+wrangler login
+wrangler d1 create windsor-board                # paste the returned database_id into wrangler.toml
+wrangler r2 bucket create windsor-board-images  # one-time
+wrangler secret put SESSION_SECRET              # any random string; unused until Phase 3
+```
+
+Local secrets (used by `wrangler dev` and `vitest`) live in `.dev.vars` (gitignored).
+
 ## Your project links
 
 _Replace these once you deploy and record:_
 
-🔗 **Live site:** [https://your-project.pages.dev](https://your-project.pages.dev)
+🔗 **Live site:** _set after the first `wrangler deploy` (Phase 0)_
 🎥 **PRD video:** [your-prd-video-link]
 🎥 **Demo video:** [your-demo-video-link]

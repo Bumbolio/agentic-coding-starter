@@ -285,6 +285,7 @@ A short append-only log of when the plan changed and why. Helps future-you under
 | Date | Phase touched | Change | Reason |
 |---|---|---|---|
 | 2026-05-13 | All | Initial 5-phase plan committed | Vertical slicing chosen over horizontal; SEO/AEO folded into Phase 1 per developer ask; image upload kept inside Phase 3 rather than split out. |
+| 2026-05-20 | Phase 0 | Chose rendering architecture (a): Hono JSX SSR + minimal client islands | Cheapest for SEO/AEO (Phase 1 priority), lightest runtime, easiest on Workers limits. Phase 0 has no islands; React enters in Phase 2 with `InterestedButton`, then `FilterChip` / `WeekendToggle` in Phase 4. `src/index.tsx` uses `hono/jsx` for server rendering (tsconfig `jsxImportSource: "hono/jsx"`). |
 
 ---
 

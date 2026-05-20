@@ -5,6 +5,7 @@ node_modules/
 dist/
 .wrangler/
 worker-configuration.d.ts
+public/styles.css
 
 # Cloudflare local secrets — use `wrangler secret put` for production
 .dev.vars

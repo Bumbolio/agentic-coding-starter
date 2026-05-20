@@ -1,0 +1,32 @@
+name = "windsor-board"
+main = "src/index.tsx"
+compatibility_date = "2026-05-13"
+# nodejs_compat is required by @cloudflare/vitest-pool-workers (and harmless on prod).
+compatibility_flags = ["nodejs_compat"]
+
+# Static assets binding — serves /styles.css and any other static files in ./public/.
+# When a request path doesn't match a file in ./public/, Workers falls through to the
+# Worker (src/index.tsx) which renders dynamic routes via Hono.
+[assets]
+directory = "./public/"
+binding = "ASSETS"
+
+# D1 — structured records (events, curators, interests).
+# Run `wrangler d1 create windsor-board` and paste the returned database_id here before deploy.
+# Local dev and vitest-pool-workers use an in-memory D1 keyed by binding name, so the
+# placeholder is fine for `npm test` and `wrangler dev`.
+[[d1_databases]]
+binding = "DB"
+database_name = "windsor-board"
+database_id = "aea6748b-5395-4e5d-a8c2-f8b366bf1314"
+migrations_dir = "src/db/migrations"
+
+# R2 — one image per event.
+# Run `wrangler r2 bucket create windsor-board-images` before deploy.
+[[r2_buckets]]
+binding = "IMAGES"
+bucket_name = "windsor-board-images"
+
+# SESSION_SECRET is set in production via:
+#   wrangler secret put SESSION_SECRET
+# For local dev, set it in .dev.vars (gitignored). It is unused until Phase 3 (curator auth).
