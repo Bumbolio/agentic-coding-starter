@@ -23,7 +23,15 @@ export default defineWorkersConfig(async () => {
         workers: {
           wrangler: { configPath: "./wrangler.toml" },
           miniflare: {
-            bindings: { TEST_MIGRATIONS: migrations },
+            // TEST_MIGRATIONS feeds the apply-migrations setup file. ACCESS_CODE
+            // + SESSION_SECRET are the Phase 5 auth secrets — in production they
+            // come from `wrangler secret`; tests pin fixed values so auth.test.ts
+            // can log in with a known code.
+            bindings: {
+              TEST_MIGRATIONS: migrations,
+              ACCESS_CODE: "test-access-code",
+              SESSION_SECRET: "test-session-secret",
+            },
           },
         },
       },

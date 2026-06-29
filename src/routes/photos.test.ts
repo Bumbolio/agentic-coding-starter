@@ -5,6 +5,7 @@ import {
 } from "cloudflare:test";
 import { describe, it, expect } from "vitest";
 import app from "../index";
+import { withTestSession } from "../test/session-cookie";
 
 // Phase 3 — Story 6: John attaches photos to each inspection section. Upload
 // is proxied through the Worker (bytes → R2 binding PHOTOS, metadata → D1).
@@ -13,7 +14,7 @@ import app from "../index";
 
 async function call(req: Request) {
   const ctx = createExecutionContext();
-  const res = await app.fetch(req, env, ctx);
+  const res = await app.fetch(await withTestSession(req), env, ctx);
   await waitOnExecutionContext(ctx);
   return res;
 }

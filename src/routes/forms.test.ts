@@ -5,6 +5,7 @@ import {
 } from "cloudflare:test";
 import { describe, it, expect } from "vitest";
 import app from "../index";
+import { withTestSession } from "../test/session-cookie";
 
 // Phase 2 — Story 2: John opens an assigned order, fills the 4-section form,
 // saves per section (in poor connectivity), and submits. Status flows
@@ -12,7 +13,7 @@ import app from "../index";
 
 async function call(req: Request) {
   const ctx = createExecutionContext();
-  const res = await app.fetch(req, env, ctx);
+  const res = await app.fetch(await withTestSession(req), env, ctx);
   await waitOnExecutionContext(ctx);
   return res;
 }

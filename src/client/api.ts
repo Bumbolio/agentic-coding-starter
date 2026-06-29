@@ -238,3 +238,58 @@ export async function recordDecision(
     decision: Decision;
   };
 }
+
+// ─── Auth (Phase 5) ─────────────────────────────────────────────────────────
+// Shared-access-code login. The session lives in an HttpOnly cookie the browser
+// sends automatically, so these wrappers never see or pass the token. There is
+// no role separation — `role` is a label the UI displays, nothing more.
+
+export type Role = "Admin" | "Inspector" | "Underwriter";
+
+export interface User {
+  id: string;
+  name: string;
+  role: Role;
+}
+
+/** The identities the login picker offers. Reachable without a session. */
+export async function listUsers(): Promise<User[]> {
+  const res = await fetch("/api/auth/users");
+  if (!res.ok) throw new Error(`Failed to load users (${res.status})`);
+  return ((await res.json()) as { users: User[] }).users;
+}
+
+/** The signed-in user, or null if there is no valid session (401). */
+export async function getMe(): Promise<User | null> {
+  const res = await fetch("/api/auth/me");
+  if (res.status === 401) return null;
+  if (!res.ok) throw new Error(`Failed to load session (${res.status})`);
+  return ((await res.json()) as { user: User }).user;
+}
+
+/** Thrown when the shared access code is wrong, so Login can say exactly that
+ *  instead of a generic failure. */
+export class AccessDeniedError extends Error {
+  constructor() {
+    super("Incorrect access code.");
+    this.name = "AccessDeniedError";
+  }
+}
+
+export async function login(code: string, userId: string): Promise<User> {
+  const res = await fetch("/api/auth/login", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ code, userId }),
+  });
+  if (res.status === 401) throw new AccessDeniedError();
+  if (!res.ok) {
+    const body = (await res.json().catch(() => ({}))) as { error?: string };
+    throw new Error(body.error ?? `Sign-in failed (${res.status})`);
+  }
+  return ((await res.json()) as { user: User }).user;
+}
+
+export async function logout(): Promise<void> {
+  await fetch("/api/auth/logout", { method: "POST" });
+}

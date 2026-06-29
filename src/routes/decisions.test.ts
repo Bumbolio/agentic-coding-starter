@@ -5,6 +5,7 @@ import {
 } from "cloudflare:test";
 import { describe, it, expect } from "vitest";
 import app from "../index";
+import { withTestSession } from "../test/session-cookie";
 
 // Phase 4 — Story 3 (Kelly records a decision) + Story 4 (cycle time visible).
 // A decision is per submitted inspection: notes, premium_direction, policy_action.
@@ -12,7 +13,7 @@ import app from "../index";
 
 async function call(req: Request) {
   const ctx = createExecutionContext();
-  const res = await app.fetch(req, env, ctx);
+  const res = await app.fetch(await withTestSession(req), env, ctx);
   await waitOnExecutionContext(ctx);
   return res;
 }

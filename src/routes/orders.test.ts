@@ -6,11 +6,13 @@ import {
 // env is used by the cycle_time_days test to backdate created_at via raw SQL.
 import { describe, it, expect } from "vitest";
 import app from "../index";
+import { withTestSession } from "../test/session-cookie";
 
-// Helper: drive the real Worker the way Cloudflare does in production.
+// Helper: drive the real Worker the way Cloudflare does in production. The
+// /api/orders gate (Phase 5) requires a session, so attach a test one.
 async function call(req: Request) {
   const ctx = createExecutionContext();
-  const res = await app.fetch(req, env, ctx);
+  const res = await app.fetch(await withTestSession(req), env, ctx);
   await waitOnExecutionContext(ctx);
   return res;
 }

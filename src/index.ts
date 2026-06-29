@@ -3,6 +3,8 @@ import orders from "./routes/orders";
 import forms from "./routes/forms";
 import photos from "./routes/photos";
 import decisions from "./routes/decisions";
+import auth from "./routes/auth";
+import { requireAuth } from "./auth/middleware";
 
 /**
  * Cloudflare bindings available to the Worker. Declared in wrangler.toml.
@@ -18,6 +20,11 @@ export interface Env {
   // the path, otherwise falls through to this Worker; unmatched non-API paths
   // fall back to index.html (single-page-application mode in wrangler.toml).
   ASSETS: Fetcher;
+  // Auth (Phase 5). ACCESS_CODE is the single shared gate code; SESSION_SECRET
+  // signs session cookies. Both are secrets — set via `wrangler secret put`
+  // in production and `.dev.vars` locally (never committed).
+  ACCESS_CODE: string;
+  SESSION_SECRET: string;
 }
 
 const app = new Hono<{ Bindings: Env }>();
@@ -25,6 +32,19 @@ const app = new Hono<{ Bindings: Env }>();
 // Smoke-test route. Phase 0's only endpoint — proves the deploy pipeline works
 // end to end before any feature code lands.
 app.get("/health", (c) => c.json({ status: "ok" }));
+
+// Auth API (Phase 5). Mounted BEFORE the gate below — login/users/me must be
+// reachable without a session. See src/routes/auth.ts.
+app.route("/api/auth", auth);
+
+// The gate. Everything under /api/orders now requires a valid session cookie
+// (v1 was open access, PRD §6). Registered before the feature routes so Hono
+// runs it first. No role check — login-only, no role separation (the model
+// chosen with the developer); revisit for PRD Risk 2. Both the bare collection
+// (`/api/orders` — list/create) and the sub-paths (`/api/orders/*`) are gated;
+// the wildcard alone would leave the collection path open.
+app.use("/api/orders", requireAuth);
+app.use("/api/orders/*", requireAuth);
 
 // Feature API. Everything the SPA talks to lives under /api. `orders` owns
 // the collection routes (/api/orders); `forms` owns the per-order inspection

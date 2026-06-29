@@ -11,6 +11,8 @@ import { NewOrder } from "./pages/NewOrder";
 import { InspectionForm } from "./pages/InspectionForm";
 import { ReviewQueue } from "./pages/ReviewQueue";
 import { ReviewDetail } from "./pages/ReviewDetail";
+import { Login } from "./pages/Login";
+import { AuthProvider, useAuth } from "./auth/AuthContext";
 import "./index.css";
 
 // Routes mirror DESIGN.md §2's IA exactly. /orders/:id is the inspection form
@@ -51,8 +53,26 @@ const router = createBrowserRouter([
   },
 ]);
 
+// Auth gate (Phase 5). Until the on-load session check resolves we show nothing
+// (avoids flashing the login screen at a returning user); then either the login
+// screen or the full app. The router only mounts for authenticated users.
+function Gate() {
+  const { user, loading } = useAuth();
+  if (loading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-gray-50 text-gray-500">
+        Loading…
+      </div>
+    );
+  }
+  if (!user) return <Login />;
+  return <RouterProvider router={router} />;
+}
+
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
-    <RouterProvider router={router} />
+    <AuthProvider>
+      <Gate />
+    </AuthProvider>
   </React.StrictMode>,
 );
